@@ -605,9 +605,6 @@
     </button>
   </main>
 
-  <button class="preview-toggle" id="previewToggle" type="button">
-    Modo vista previa (desbloquear 4 y 5 solo aquí)
-  </button>
 
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
     <div class="modal">
@@ -995,10 +992,7 @@
       document.getElementById("modalBackdrop").classList.remove("open");
       document.getElementById("modalBody").innerHTML = "";
     });
-    document.getElementById("previewToggle").addEventListener("click", () => {
-      previewUnlocked = !previewUnlocked;
-      updateLocks();
-    });
+    
   </script>
   <audio id="bgMusic" src="fondo_navidad.mp3" loop preload="auto"></audio>
 
