@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f9fc;
+      --snow-tint: #e2ecf5;
+      --ink: #1b2430;
+      --muted: #556578;
+      --accent-red: #9e1b32;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, var(--bg) 62%, var(--snow-tint) 100%);
+      color: var(--ink);
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 56px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      image-rendering: pixelated;
+    }
+
+    .topbar,
+    .stage,
+    .preview-toggle {
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      width: min(960px, 100%);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .counter-pill {
+      padding: 10px 20px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 0 rgba(27, 36, 48, 0.12);
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.65rem;
+      line-height: 1;
+      color: var(--accent-red);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .counter-pill .inf-symbol {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 1em;
+    }
+
+    .stage {
+      position: relative;
+      width: min(960px, 100%);
+      min-height: 640px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto auto;
+      grid-template-areas:
+        ". box1 ."
+        "box2 center box5"
+        "box3 . box4";
+      align-items: center;
+      justify-items: center;
+      gap: 18px 24px;
+      padding: 12px 8px;
+    }
+
+    .center-title {
+      grid-area: center;
+      position: relative;
+      text-align: center;
+      padding: 106px 92px;
+      user-select: none;
+      z-index: 2;
+      min-width: 430px;
+    }
+
+    /* 6 mascotas de EXO recreadas en SVG suave (sin PNGs recortados) */
+    .exo-ring {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .exo-pet {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      filter: drop-shadow(0 5px 10px rgba(27, 36, 48, 0.14));
+    }
+
+    .pet-penguin { top: 0;         left: 50%;  transform: translateX(-50%); animation: petFloatCenter 3.6s ease-in-out infinite; }
+    .pet-bear    { top: 44px;      left: 10px;  animation: petFloat 3.6s ease-in-out -0.6s infinite; }
+    .pet-chick   { top: 44px;      right: 10px; animation: petFloat 3.6s ease-in-out -1.2s infinite; }
+    .pet-unicorn { bottom: 44px;   left: 10px;  animation: petFloat 3.6s ease-in-out -1.8s infinite; }
+    .pet-puppy   { bottom: 44px;   right: 10px; animation: petFloat 3.6s ease-in-out -2.4s infinite; }
+    .pet-bunny   { bottom: 0;      left: 50%;  transform: translateX(-50%); animation: petFloatCenter 3.6s ease-in-out -3.0s infinite; }
+
+    @keyframes petFloat {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -6px; }
+    }
+
+    @keyframes petFloatCenter {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -6px; }
+    }
+
+    .center-title h1 {
+      margin: 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(1.1rem, 2.7vw, 1.85rem);
+      line-height: 1.48;
+      color: var(--accent-red);
+      text-shadow: 3px 3px 0 #ffffff, 6px 6px 0 rgba(31, 122, 92, 0.22);
+      letter-spacing: 0.04em;
+    }
+
+    .center-title p {
+      margin: 12px 0 0;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .gift-box {
+      position: relative;
+      width: 186px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 8px 6px 4px;
+      color: inherit;
+      text-align: center;
+      transition: filter 0.22s ease;
+      animation: floatGift 3.8s ease-in-out infinite;
+    }
+
+    .gift-box:hover {
+      filter: drop-shadow(0 14px 20px rgba(31, 122, 92, 0.22));
+    }
+
+    .gift-box.locked {
+      cursor: not-allowed;
+      opacity: 0.88;
+    }
+
+    .box-1 { grid-area: box1; animation-delay: 0s; }
+    .box-2 { grid-area: box2; margin-left: 28px; animation-delay: -0.9s; }
+    .box-3 { grid-area: box3; margin-left: 46px; margin-top: -12px; animation-delay: -1.8s; }
+    .box-4 { grid-area: box4; margin-right: 46px; margin-top: -12px; animation-delay: -2.5s; }
+    .box-5 { grid-area: box5; margin-right: 28px; animation-delay: -3.2s; }
+
+    @keyframes floatGift {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-13px); }
+    }
+
+    .iso-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      margin: 0 auto 6px;
+    }
+
+    .gift-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .num-tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      color: var(--accent-red);
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(27, 36, 48, 0.22);
+      z-index: 3;
+    }
+
+    .gift-box.locked .num-tag {
+      background: #e6ebf0;
+      border-color: #5c6875;
+      color: #46525e;
+    }
+
+    .lock-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 2px solid #5c6875;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      box-shadow: 0 3px 0 rgba(27, 36, 48, 0.2);
+      z-index: 3;
+    }
+
+    .gift-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .gift-sub {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+      min-height: 1.1em;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 18, 28, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(780px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 56px rgba(8, 13, 22, 0.45);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--accent-red);
+    }
+
+    .close-btn {
+      background: #eef3f8;
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal-body video,
+    .modal-body img {
+      width: 100%;
+      max-height: 58vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0c121a;
+      image-rendering: pixelated;
+    }
+
+    .cosmos-stage {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #161d31 0%, #070a12 75%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 26px;
+      color: #f5f7fb;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #cosmosCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cosmos-text {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+      text-align: center;
+      font-size: clamp(1.15rem, 2.5vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.55;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.22s ease;
+    }
+
+    .cosmos-sub {
+      position: relative;
+      z-index: 2;
+      margin-top: 16px;
+      font-size: 0.84rem;
+      color: rgba(245, 247, 251, 0.65);
+      min-height: 1.2em;
+    }
+
+    .cosmos-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .cosmos-actions { display: flex; gap: 8px; }
+
+    .cosmos-btn {
+      background: #0f1624;
+      color: #f5f7fb;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .letter-box {
+      background: #f5f8fb;
+      border-left: 4px solid var(--accent-red);
+      padding: 16px 18px;
+      border-radius: 10px;
+      line-height: 1.7;
+      margin-top: 14px;
+      white-space: pre-line;
+      color: var(--ink);
+    }
+
+    .preview-toggle {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px dashed rgba(27, 36, 48, 0.35);
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 780px) {
+      .stage {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-areas:
+          "center center"
+          "box1 box2"
+          "box3 box4"
+          "box5 box5";
+        gap: 14px;
+      }
+      .box-1, .box-2, .box-3, .box-4, .box-5 { margin: 0; }
+      .gift-box { width: 158px; }
+    }
+    
+    #musicToggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 999;
+  padding: 10px 14px;
+  border: 1px solid rgba(184, 59, 74, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1a2230;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(20, 30, 50, 0.14);
+  backdrop-filter: blur(8px);
+}
+
+#musicToggle[aria-pressed="true"] {
+  background: #b83b4a;
+  color: #ffffff;
+  border-color: #b83b4a;
+}
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="topbar">
+    <span class="counter-pill" id="loveCounter">
+      Mi cariño por ti: 1 / <span class="inf-symbol">∞</span>
+    </span>
+  </div>
+
+  <main class="stage">
+    <div class="center-title">
+      <div class="exo-ring" aria-hidden="true">
+        <!-- 1. Pingüino rosado -->
+        <svg class="exo-pet pet-penguin" viewBox="0 0 80 80">
+          <path d="M40 16 C43 10 49 10 46 17 C42 18 40 17 40 16 Z" fill="#6ca346" stroke="#4d352a" stroke-width="3"/>
+          <ellipse cx="40" cy="46" rx="22" ry="23" fill="#f4bcc9" stroke="#4d352a" stroke-width="3.5"/>
+          <ellipse cx="19" cy="48" rx="6" ry="9" fill="#f4bcc9" stroke="#4d352a" stroke-width="3"/>
+          <ellipse cx="61" cy="48" rx="6" ry="9" fill="#f4bcc9" stroke="#4d352a" stroke-width="3"/>
+          <ellipse cx="40" cy="52" rx="13" ry="14" fill="#fff6f8"/>
+          <path d="M27 38 Q32 35 36 39" fill="none" stroke="#4d352a" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M53 38 Q48 35 44 39" fill="none" stroke="#4d352a" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="32" cy="43" r="3" fill="#3a2820"/>
+          <circle cx="48" cy="43" r="3" fill="#3a2820"/>
+          <polygon points="36,47 44,47 40,53" fill="#eb9b4b" stroke="#4d352a" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="33" cy="68" rx="5" ry="3" fill="#e9c45a" stroke="#4d352a" stroke-width="2.5"/>
+          <ellipse cx="47" cy="68" rx="5" ry="3" fill="#e9c45a" stroke="#4d352a" stroke-width="2.5"/>
+        </svg>
+
+        <!-- 2. Osito marrón -->
+        <svg class="exo-pet pet-bear" viewBox="0 0 80 80">
+          <circle cx="22" cy="24" r="9" fill="#775140" stroke="#4d352a" stroke-width="3.5"/>
+          <circle cx="58" cy="24" r="9" fill="#775140" stroke="#4d352a" stroke-width="3.5"/>
+          <circle cx="22" cy="24" r="4" fill="#d9b69f"/>
+          <circle cx="58" cy="24" r="4" fill="#d9b69f"/>
+          <rect x="20" y="22" width="40" height="46" rx="20" fill="#775140" stroke="#4d352a" stroke-width="3.5"/>
+          <ellipse cx="40" cy="49" rx="11" ry="8" fill="#cfa58a"/>
+          <circle cx="32" cy="41" r="3.2" fill="#291d18"/>
+          <circle cx="48" cy="41" r="3.2" fill="#291d18"/>
+          <circle cx="26" cy="46" r="3.5" fill="#e98c9d" opacity="0.75"/>
+          <circle cx="54" cy="46" r="3.5" fill="#e98c9d" opacity="0.75"/>
+          <ellipse cx="40" cy="47" rx="3" ry="2.2" fill="#291d18"/>
+          <rect x="34" y="57" width="22" height="9" rx="3" fill="#524944" stroke="#4d352a" stroke-width="2"/>
+        </svg>
+
+        <!-- 3. Pollito amarillo -->
+        <svg class="exo-pet pet-chick" viewBox="0 0 80 80">
+          <ellipse cx="40" cy="45" rx="22" ry="23" fill="#f7de5d" stroke="#4d352a" stroke-width="3.5"/>
+          <ellipse cx="18" cy="49" rx="6" ry="7" fill="#f7de5d" stroke="#4d352a" stroke-width="3"/>
+          <ellipse cx="62" cy="49" rx="6" ry="7" fill="#f7de5d" stroke="#4d352a" stroke-width="3"/>
+          <ellipse cx="40" cy="54" rx="11" ry="11" fill="#fff9d8"/>
+          <path d="M27 40 L34 43 L27 46" fill="none" stroke="#4d352a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M53 40 L46 43 L53 46" fill="none" stroke="#4d352a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="36,46 44,46 40,52" fill="#e48e3b" stroke="#4d352a" stroke-width="2"/>
+          <circle cx="25" cy="49" r="3.5" fill="#f29b7a" opacity="0.65"/>
+          <circle cx="55" cy="49" r="3.5" fill="#f29b7a" opacity="0.65"/>
+          <ellipse cx="33" cy="68" rx="5" ry="3" fill="#e48e3b" stroke="#4d352a" stroke-width="2.5"/>
+          <ellipse cx="47" cy="68" rx="5" ry="3" fill="#e48e3b" stroke="#4d352a" stroke-width="2.5"/>
+        </svg>
+
+        <!-- 4. Unicornio con melena lila -->
+        <svg class="exo-pet pet-unicorn" viewBox="0 0 80 80">
+          <polygon points="40,7 35,24 45,24" fill="#ebd06e" stroke="#4d352a" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="24" cy="46" r="14" fill="#ba98d8" stroke="#4d352a" stroke-width="3"/>
+          <circle cx="56" cy="46" r="14" fill="#ba98d8" stroke="#4d352a" stroke-width="3"/>
+          <circle cx="40" cy="47" r="19" fill="#faf7fd" stroke="#4d352a" stroke-width="3.5"/>
+          <ellipse cx="40" cy="64" rx="12" ry="9" fill="#faf7fd" stroke="#4d352a" stroke-width="3"/>
+          <circle cx="32" cy="45" r="3" fill="#3a2820"/>
+          <circle cx="48" cy="45" r="3" fill="#3a2820"/>
+          <ellipse cx="40" cy="51" rx="5" ry="3.5" fill="#f3b6c6"/>
+          <circle cx="27" cy="50" r="3.5" fill="#f3b6c6"/>
+          <circle cx="53" cy="50" r="3.5" fill="#f3b6c6"/>
+        </svg>
+
+        <!-- 5. Perrito con capucha rosada -->
+        <svg class="exo-pet pet-puppy" viewBox="0 0 80 80">
+          <ellipse cx="18" cy="44" rx="7" ry="12" fill="#e28ea4" stroke="#4d352a" stroke-width="3"/>
+          <ellipse cx="62" cy="44" rx="7" ry="12" fill="#e28ea4" stroke="#4d352a" stroke-width="3"/>
+          <rect x="20" y="23" width="40" height="45" rx="20" fill="#eba4b7" stroke="#4d352a" stroke-width="3.5"/>
+          <ellipse cx="40" cy="48" rx="15" ry="13" fill="#f4d9bc"/>
+          <circle cx="33" cy="44" r="3" fill="#3a2820"/>
+          <circle cx="47" cy="44" r="3" fill="#3a2820"/>
+          <circle cx="40" cy="50" r="3.5" fill="#3a2820"/>
+          <path d="M35 54 Q40 58 45 54" fill="none" stroke="#3a2820" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+
+        <!-- 6. Conejito blanco -->
+        <svg class="exo-pet pet-bunny" viewBox="0 0 80 80">
+          <ellipse cx="31" cy="20" rx="6" ry="15" fill="#fcfcfd" stroke="#4d352a" stroke-width="3.5"/>
+          <ellipse cx="49" cy="22" rx="6" ry="14" fill="#fcfcfd" stroke="#4d352a" stroke-width="3.5"/>
+          <ellipse cx="31" cy="21" rx="2.5" ry="9" fill="#f4bcc9"/>
+          <ellipse cx="49" cy="23" rx="2.5" ry="8" fill="#f4bcc9"/>
+          <ellipse cx="40" cy="49" rx="20" ry="19" fill="#fcfcfd" stroke="#4d352a" stroke-width="3.5"/>
+          <ellipse cx="40" cy="66" rx="11" ry="8" fill="#fcfcfd" stroke="#4d352a" stroke-width="3"/>
+          <circle cx="33" cy="48" r="3" fill="#3a2820"/>
+          <circle cx="47" cy="48" r="3" fill="#3a2820"/>
+          <circle cx="27" cy="53" r="3.5" fill="#f4bcc9"/>
+          <circle cx="53" cy="53" r="3.5" fill="#f4bcc9"/>
+          <circle cx="40" cy="53" r="2.5" fill="#e89cb0"/>
+        </svg>
+      </div>
+      <h1>MERRY<br />CHRISTMAS</h1>
+      <p>Toca cada cajita para abrir tu regalo</p>
+    </div>
+
+    <button class="gift-box box-1" data-gift="1" type="button">
+      <div class="iso-wrap">
+        <span class="num-tag">1</span>
+        <canvas class="gift-canvas" width="32" height="32"></canvas>
+      </div>
+      <div class="gift-label">Tulipanes</div>
+      <div class="gift-sub"></div>
+    </button>
+
+    <button class="gift-box box-2" data-gift="2" type="button">
+      <div class="iso-wrap">
+        <span class="num-tag">2</span>
+        <canvas class="gift-canvas" width="32" height="32"></canvas>
+      </div>
+      <div class="gift-label">En la luna</div>
+      <div class="gift-sub"></div>
+    </button>
+
+    <button class="gift-box box-3" data-gift="3" type="button">
+      <div class="iso-wrap">
+        <span class="num-tag">3</span>
+        <canvas class="gift-canvas" width="32" height="32"></canvas>
+      </div>
+      <div class="gift-label">Dos estrellas</div>
+      <div class="gift-sub"></div>
+    </button>
+
+    <button class="gift-box box-4 locked" data-gift="4" type="button">
+      <div class="iso-wrap">
+        <span class="num-tag">4</span>
+        <span class="lock-badge">🔒</span>
+        <canvas class="gift-canvas" width="32" height="32"></canvas>
+      </div>
+      <div class="gift-label">Quién siempre está a tu lado</div>
+      <div class="gift-sub" id="cd-4">Sáb 8:00 pm</div>
+    </button>
+
+    <button class="gift-box box-5 locked" data-gift="5" type="button">
+      <div class="iso-wrap">
+        <span class="num-tag">5</span>
+        <span class="lock-badge">🔒</span>
+        <canvas class="gift-canvas" width="32" height="32"></canvas>
+      </div>
+      <div class="gift-label">Mi respuesta</div>
+      <div class="gift-sub" id="cd-5">Sáb 8:00 pm</div>
+    </button>
+  </main>
+
+  <button class="preview-toggle" id="previewToggle" type="button">
+    Modo vista previa (desbloquear 4 y 5 solo aquí)
+  </button>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modalTitle">Regalo</h2>
+        <button class="close-btn" id="closeModal" type="button">Retroceder</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const UNLOCK_AT = new Date("2026-12-26T20:00:00-05:00").getTime();
+    let previewUnlocked = false;
+    let cosmosAnimId = null;
+
+    function drawGiftSprite(canvas, locked) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 32, 32);
+
+      const pal = locked
+        ? {
+            outline: "#2c333b", tealDark: "#5d6772", tealMid: "#77828e",
+            greenLight: "#96a2ae", dotLight: "#cfd7df", dotDark: "#aeb8c2",
+            ribbonDark: "#4a525c", ribbonMid: "#66707c", ribbonLight: "#8a95a2"
+          }
+        : {
+            outline: "#11151a", tealDark: "#244354", tealMid: "#1e7a64",
+            greenLight: "#4bc279", dotLight: "#cfe9f2", dotDark: "#8ab9c9",
+            ribbonDark: "#5c0d26", ribbonMid: "#9c1637", ribbonLight: "#d42b52"
+          };
+
+      const px = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+
+      px(8, 28, 16, 2, "rgba(120, 150, 178, 0.25)");
+      px(10, 4, 4, 2, pal.outline); px(18, 4, 4, 2, pal.outline);
+      px(8, 6, 7, 2, pal.outline); px(17, 6, 7, 2, pal.outline);
+      px(9, 7, 5, 2, pal.ribbonMid); px(18, 7, 5, 2, pal.ribbonLight);
+      px(11, 8, 2, 1, pal.dotLight); px(19, 8, 2, 1, pal.dotLight);
+      px(7, 9, 18, 3, pal.outline);
+      px(8, 9, 6, 2, pal.ribbonDark); px(18, 9, 6, 2, pal.ribbonMid);
+      px(14, 8, 4, 4, pal.ribbonLight);
+      px(6, 12, 20, 2, pal.outline);
+      px(5, 13, 22, 4, pal.outline);
+      px(6, 13, 10, 4, pal.tealDark); px(16, 13, 10, 4, pal.tealMid);
+      px(17, 13, 8, 2, pal.greenLight);
+      px(7, 14, 2, 2, pal.dotDark); px(14, 14, 2, 2, pal.dotLight); px(23, 14, 2, 2, pal.dotLight);
+      px(7, 17, 18, 10, pal.outline);
+      px(8, 17, 8, 9, pal.tealDark); px(16, 17, 8, 9, pal.tealMid);
+      px(8, 26, 8, 1, pal.outline); px(16, 26, 8, 1, pal.outline);
+      px(9, 19, 2, 2, pal.dotDark); px(13, 21, 2, 2, pal.dotDark);
+      px(21, 20, 2, 2, pal.dotLight); px(15, 25, 2, 2, pal.dotLight);
+      px(14, 12, 4, 15, pal.ribbonDark); px(15, 12, 2, 15, pal.ribbonMid);
+      px(8, 16, 16, 2, pal.ribbonDark); px(9, 16, 14, 1, pal.ribbonLight);
+    }
+
+    // Nieve pixelada
+    const snowCanvas = document.getElementById("snowCanvas");
+    const sctx = snowCanvas.getContext("2d");
+    const flakes = [];
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    resizeSnow();
+    window.addEventListener("resize", resizeSnow);
+
+    for (let i = 0; i < 85; i++) {
+      flakes.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: [4, 6, 8][Math.floor(Math.random() * 3)],
+        speedY: 0.65 + Math.random() * 1.15,
+        drift: (Math.random() - 0.5) * 0.45,
+        color: i % 3 === 0 ? "#bfd6ea" : "#ffffff"
+      });
+    }
+    function drawSnow() {
+      sctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      flakes.forEach((f) => {
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > snowCanvas.height) { f.y = -12; f.x = Math.random() * snowCanvas.width; }
+        if (f.x < 0) f.x = snowCanvas.width;
+        if (f.x > snowCanvas.width) f.x = 0;
+        const px = Math.floor(f.x), py = Math.floor(f.y), u = Math.max(2, Math.floor(f.size / 3));
+        sctx.fillStyle = "rgba(120, 150, 178, 0.28)";
+        sctx.fillRect(px + 1, py + 1, f.size, f.size);
+        sctx.fillStyle = f.color;
+        sctx.fillRect(px + u, py, u, f.size);
+        sctx.fillRect(px, py + u, f.size, u);
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    const startTime = Date.now();
+    setInterval(() => {
+      const s = (Date.now() - startTime) / 1000;
+      const val = 1 + Math.floor(s * 14 + Math.pow(s, 1.55) * 5);
+      document.getElementById("loveCounter").innerHTML =
+        `Mi cariño por ti: ${val.toLocaleString("es-PE")} / <span class="inf-symbol">∞</span>`;
+    }, 250);
+
+    function isGiftUnlocked(id) {
+      if (id !== 4 && id !== 5) return true;
+      return previewUnlocked || Date.now() >= UNLOCK_AT;
+    }
+
+    function updateLocks() {
+      const diff = Math.max(0, UNLOCK_AT - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const text = previewUnlocked || diff === 0
+        ? "Desbloqueado"
+        : `${d}d ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+
+      [1, 2, 3, 4, 5].forEach((id) => {
+        const btn = document.querySelector(`.box-${id}`);
+        const unlocked = isGiftUnlocked(id);
+        drawGiftSprite(btn.querySelector(".gift-canvas"), !unlocked);
+        if (id === 4 || id === 5) {
+          const badge = btn.querySelector(".lock-badge");
+          const sub = document.getElementById(`cd-${id}`);
+          btn.classList.toggle("locked", !unlocked);
+          if (badge) badge.style.display = unlocked ? "none" : "inline-flex";
+          sub.textContent = text;
+        }
+      });
+    }
+    updateLocks();
+    setInterval(updateLocks, 1000);
+
+    function stopCosmos() {
+      if (cosmosAnimId) { cancelAnimationFrame(cosmosAnimId); cosmosAnimId = null; }
+    }
+
+    function startCosmosScene(canvas, textEl, counterEl, hintEl) {
+      stopCosmos();
+      const pages = [
+        "Antes de nosotros...",
+        "ya existía todo un universo.",
+        "Darihana",
+        "Hubo un tiempo en el que tú y yo...",
+        "éramos dos historias que todavía no se conocían.",
+        "Vivíamos distintos días.",
+        "Conocimos lugares distintos.",
+        "Guardamos recuerdos distintos.",
+        "Y durante mucho tiempo...",
+        "nuestros caminos ni siquiera sabían que iban a encontrarse.",
+        "Entre millones de decisiones...",
+        "millones de lugares...",
+        "y millones de momentos...",
+        "bastaba una pequeña diferencia para no coincidir.",
+        "Y aún así...",
+        "entre todas esas posibilidades...",
+        "coincidimos",
+        "Y desde entonces...",
+        "mi universo tiene un lugar que antes no existía.",
+        "Nosotros.",
+        "Si alguien me preguntara dónde está mi lugar favorito del universo...",
+        "No señalaría una estrella.",
+        "Te señalaría a ti.",
+        "Hay cosas que brillan diferente.",
+        "La tranquilidad de estar contigo.",
+        "Tus abrazos",
+        "Cada recuerdo que todavía nos falta crear.",
+        "Las conversaciones que no quiero terminar.",
+        "Tu forma de hacer especial un día normal.",
+        "Tu sonrisa.",
+        "Tu mirada.",
+        "Tus besos.",
+        "Simplemente tú.",
+        "Dicen que el universo es inmenso.",
+        "Y tienen razón.",
+        "Pero desde que te encontré...",
+        "ya no me parece tan grande.",
+        "Porque sé exactamente dónde quiero estar.",
+        "Entre miles de millones de estrellas...",
+        "entre millones de lugares...",
+        "entre todas las historias que pudieron existir...",
+        "mi coincidencia favorita...",
+        "fue encontrarte a ti"
+      ];
+
+      let idx = 0;
+      let mergeAmt = 0;
+      let galaxyAmt = 0;
+      let zoomOutAmt = 0;
+
+      const setPage = (i) => {
+        idx = Math.max(0, Math.min(pages.length - 1, i));
+        textEl.style.opacity = 0;
+        setTimeout(() => {
+          textEl.textContent = pages[idx];
+          textEl.style.opacity = 1;
+          counterEl.textContent = `${idx + 1} / ${pages.length}`;
+          hintEl.textContent = idx === 0 ? "Toca la pantalla para continuar" : "";
+        }, 120);
+      };
+
+      setPage(0);
+
+      const ctx = canvas.getContext("2d");
+      const bgStars = Array.from({ length: 180 }, () => ({
+        x: Math.random(), y: Math.random(),
+        r: 0.6 + Math.random() * 1.5,
+        tw: Math.random() * Math.PI * 2
+      }));
+      const galaxyDots = Array.from({ length: 240 }, (_, i) => {
+        const arm = i % 3;
+        const radius = Math.pow(Math.random(), 0.72);
+        const angle = arm * ((Math.PI * 2) / 3) + radius * 4.4;
+        return { radius, angle, spread: (Math.random() - 0.5) * 0.28, size: 0.8 + Math.random() * 1.8 };
+      });
+
+      let t = 0;
+      const render = () => {
+        const rect = canvas.getBoundingClientRect();
+        const w = (canvas.width = Math.max(320, Math.floor(rect.width)));
+        const h = (canvas.height = Math.max(260, Math.floor(rect.height)));
+        t += 0.014;
+
+        const showStars = idx >= 3;
+        const targetMerge = idx >= 16 ? 1 : 0;
+        const targetGalaxy = idx >= 17 ? 1 : 0;
+        const targetZoomOut = idx >= 33 ? Math.min(1, (idx - 32) / 10) : 0;
+
+        mergeAmt += (targetMerge - mergeAmt) * 0.06;
+        galaxyAmt += (targetGalaxy - galaxyAmt) * 0.04;
+        zoomOutAmt += (targetZoomOut - zoomOutAmt) * 0.045;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (showStars) {
+          bgStars.forEach((s) => {
+            const alpha = 0.22 + 0.55 * Math.sin(t * 2.1 + s.tw);
+            ctx.fillStyle = `rgba(235, 242, 255, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        const cx = w * 0.5, cy = h * 0.5;
+        const cameraScale = 1 - zoomOutAmt * 0.62;
+
+        if (galaxyAmt > 0.02) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(cameraScale, cameraScale * 0.62);
+          ctx.rotate(t * 0.22);
+
+          const maxR = Math.min(w, h) * 0.44;
+          const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, maxR * 0.55);
+          coreGrad.addColorStop(0, `rgba(255, 236, 190, ${0.42 * galaxyAmt})`);
+          coreGrad.addColorStop(0.55, `rgba(185, 165, 235, ${0.18 * galaxyAmt})`);
+          coreGrad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, maxR * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+
+          galaxyDots.forEach((d) => {
+            const r = d.radius * maxR;
+            const x = Math.cos(d.angle + d.spread) * r;
+            const y = Math.sin(d.angle + d.spread) * r;
+            ctx.fillStyle = `rgba(240, 238, 255, ${(0.25 + (1 - d.radius) * 0.65) * galaxyAmt})`;
+            ctx.beginPath();
+            ctx.arc(x, y, d.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        if (showStars) {
+          const baseSpread = Math.min(w * 0.30, 155);
+          const spread = (1 - mergeAmt) * baseSpread * cameraScale;
+          const orbitY = (1 - mergeAmt) * Math.sin(t * 1.4) * 16;
+
+          const drawGlowStar = (x, y, radius, color) => {
+            const g = ctx.createRadialGradient(x, y, 0, x, y, radius * 5);
+            g.addColorStop(0, color);
+            g.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, radius * 5, 0, Math.PI * 2);
+            ctx.fill();
+          };
+
+          drawGlowStar(cx - spread, cy + orbitY, 4.5 * cameraScale + 1.2, "rgba(255, 232, 170, 0.96)");
+          drawGlowStar(cx + spread, cy - orbitY, 4.5 * cameraScale + 1.2, "rgba(245, 198, 218, 0.96)");
+
+          if (mergeAmt > 0.7) {
+            const glow = (mergeAmt - 0.7) / 0.3;
+            drawGlowStar(cx, cy, 12 * glow * cameraScale + 2, `rgba(240, 245, 255, ${0.7 * glow})`);
+          }
+        }
+
+        cosmosAnimId = requestAnimationFrame(render);
+      };
+      render();
+
+      return {
+        next: () => { if (idx < pages.length - 1) setPage(idx + 1); },
+        prev: () => { if (idx > 0) setPage(idx - 1); },
+        restart: () => { mergeAmt = 0; galaxyAmt = 0; zoomOutAmt = 0; setPage(0); }
+      };
+    }
+
+    function openGift(id) {
+      stopCosmos();
+      const backdrop = document.getElementById("modalBackdrop");
+      const title = document.getElementById("modalTitle");
+      const body = document.getElementById("modalBody");
+
+      if (!isGiftUnlocked(id)) {
+        title.textContent = `Regalo ${id} · Bloqueado`;
+        body.innerHTML = `<div class="letter-box">Este regalo se abre el <strong>sábado 26 de diciembre a las 8:00 p. m.</strong></div>`;
+        backdrop.classList.add("open");
+        return;
+      }
+
+      if (id === 1) {
+        title.textContent = "Regalo 1 · Ramo de tulipanes";
+        body.innerHTML = `<video src="ramo_dari.mp4" controls autoplay loop playsinline></video>`;
+      } else if (id === 2) {
+        title.textContent = "Regalo 2 · Viendo la Tierra desde la Luna";
+        body.innerHTML = `<video src="luna_tierra.mp4" controls autoplay loop muted playsinline style="image-rendering: pixelated;"></video>`;
+      } else if (id === 3) {
+        title.textContent = "Regalo 3 · Dos estrellas";
+        body.innerHTML = `
+          <div class="cosmos-stage" id="cosmosStage">
+            <canvas id="cosmosCanvas"></canvas>
+            <div class="cosmos-text" id="cosmosText"></div>
+            <div class="cosmos-sub" id="cosmosHint"></div>
+          </div>
+          <div class="cosmos-controls">
+            <span id="cosmosCounter">1 / 43</span>
+            <div class="cosmos-actions">
+              <button class="cosmos-btn" id="cosmosPrev" type="button">Anterior</button>
+              <button class="cosmos-btn" id="cosmosNext" type="button">Siguiente</button>
+              <button class="cosmos-btn" id="cosmosRestart" type="button">Repetir</button>
+            </div>
+          </div>
+        `;
+        const ctrl = startCosmosScene(
+          document.getElementById("cosmosCanvas"),
+          document.getElementById("cosmosText"),
+          document.getElementById("cosmosCounter"),
+          document.getElementById("cosmosHint")
+        );
+        document.getElementById("cosmosStage").addEventListener("click", ctrl.next);
+        document.getElementById("cosmosPrev").addEventListener("click", ctrl.prev);
+        document.getElementById("cosmosNext").addEventListener("click", ctrl.next);
+        document.getElementById("cosmosRestart").addEventListener("click", ctrl.restart);
+      } else if (id === 4) {
+        title.textContent = "Regalo 4 · Lulú y Tú";
+        body.innerHTML = `
+          <video src="cuarto_8bit_dari.mp4" controls autoplay loop muted playsinline style="image-rendering: pixelated;"></video>
+        `;
+      } else if (id === 5) {
+        title.textContent = "Regalo 5 · La que encontré para nosotros";
+        body.innerHTML = `
+          <div class="letter-box" style="margin-top:0; text-align:center;">
+            <strong>Tu promesa pendiente</strong>
+            <p style="margin:10px 0 16px;">Abre la página para ver la el video y mi mensaje.</p>
+            <a href="cancion_dari.html" target="_blank" rel="noopener noreferrer"
+               style="display:inline-block; padding:12px 20px; border-radius:12px; background:#b83b4a; color:#fff; text-decoration:none; font-weight:600;">
+              DALE CLIC COMPARE ↗
+            </a>
+          </div>
+        `;
+      }
+
+      backdrop.classList.add("open");
+    }
+
+    document.querySelectorAll(".gift-box").forEach((btn) => {
+      btn.addEventListener("click", () => openGift(Number(btn.dataset.gift)));
+    });
+    document.getElementById("closeModal").addEventListener("click", () => {
+      stopCosmos();
+      document.getElementById("modalBackdrop").classList.remove("open");
+      document.getElementById("modalBody").innerHTML = "";
+    });
+    document.getElementById("previewToggle").addEventListener("click", () => {
+      previewUnlocked = !previewUnlocked;
+      updateLocks();
+    });
+  </script>
+  <audio id="bgMusic" src="fondo_navidad.mp3" loop preload="auto"></audio>
+
+<button id="musicToggle" type="button" aria-label="Música de fondo" aria-pressed="false">
+  ♪ Música: OFF
+</button>
+<script>
+(() => {
+  const audio = document.getElementById("bgMusic");
+  const btn = document.getElementById("musicToggle");
+  if (!audio || !btn || btn.dataset.bound === "1") return;
+  btn.dataset.bound = "1";
+
+  let manualOff = false;
+  let pausedByModal = false;
+
+  const render = () => {
+    const isOn = !audio.paused && !audio.ended;
+    btn.setAttribute("aria-pressed", String(isOn));
+    btn.textContent = isOn ? "♪ Música: ON" : "♪ Música: OFF";
+  };
+
+  btn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (audio.paused) {
+      manualOff = false;
+      pausedByModal = false;
+      audio.volume = 0.35;
+      try {
+        await audio.play();
+      } catch (err) {
+        console.error(err);
+      }
+    } else {
+      manualOff = true;
+      pausedByModal = false;
+      audio.pause();
+    }
+    render();
+  });
+
+  audio.addEventListener("play", render);
+  audio.addEventListener("pause", render);
+
+
+  const closeBtn = document.getElementById("closeModal");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => {
+      if (pausedByModal && !manualOff && audio.paused) {
+        pausedByModal = false;
+        audio.play().then(render).catch(() => {});
+      }
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
